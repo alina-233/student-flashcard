@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Student Flash Card</title>
+
+  <style>
+    body {
+      font-family: Arial;
+      text-align: center;
+      background: #f4f4f4;
+    }
+
+    input, button {
+      margin: 5px;
+      padding: 8px;
+    }
+
+    /* ===== ID CARD DESIGN ===== */
+    .id-card {
+      width: 260px;
+      padding: 15px;
+      background: linear-gradient(135deg, #4facfe, #00f2fe);
+      border-radius: 15px;
+      color: white;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+      text-align: center;
+      margin: 20px auto;
+    }
+
+    .header {
+      font-size: 14px;
+      margin-bottom: 10px;
+      font-weight: bold;
+    }
+
+    .profile {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      border: 3px solid white;
+      object-fit: cover;
+    }
+
+    .details {
+      margin-top: 10px;
+      font-size: 14px;
+    }
+
+    .details p {
+      margin: 5px 0;
+    }
+
+    .footer {
+      margin-top: 10px;
+      font-size: 12px;
+      opacity: 0.8;
+    }
+  </style>
+</head>
+
+<body>
+
+<h2>🔐 Login</h2>
+<input id="username" placeholder="Enter username">
+<button onclick="login()">Login</button>
+
+<h2>📸 Add Student</h2>
+<input id="name" placeholder="Name"><br>
+<input id="sid" placeholder="Student ID"><br>
+<input id="course" placeholder="Course"><br>
+<input id="college" placeholder="College"><br>
+<input type="file" id="photo"><br>
+<button onclick="addStudent()">Upload</button>
+
+<h2>📇 Show Flash Card</h2>
+<input id="searchId" placeholder="Enter Student ID">
+<button onclick="getStudent()">Show</button>
+
+<div id="card"></div>
+
+<script>
+let token = "";
+
+// 🔐 LOGIN
+function login() {
+  fetch("http://localhost:3000/api/login", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({
+      username: document.getElementById("username").value
+    })
+  })
+  .then(res => res.json())
+  .then(data => {
+    token = data.token;
+    alert("Login successful");
+  });
+}
+
+// 📸 ADD STUDENT
+function addStudent() {
+  const formData = new FormData();
+
+  formData.append("name", document.getElementById("name").value);
+  formData.append("studentId", document.getElementById("sid").value);
+  formData.append("course", document.getElementById("course").value);
+  formData.append("college", document.getElementById("college").value);
+  formData.append("photo", document.getElementById("photo").files[0]);
+
+  fetch("http://localhost:3000/api/add-student", {
+    method: "POST",
+    headers: { "Authorization": token },
+    body: formData
+  })
+  .then(res => res.json())
+  .then(data => {
+    alert("Student Uploaded");
+  });
+}
+
+// 📇 GET STUDENT (FLASH CARD)
+function getStudent() {
+  const id = document.getElementById("searchId").value;
+
+  fetch(`http://localhost:3000/api/student/${id}`, {
+    headers: { "Authorization": token }
+  })
+  .then(res => res.json())
+  .then(data => {
+
+    document.getElementById("card").innerHTML = `
+      <div class="id-card">
+        
+        <div class="header">
+          STUDENT ID CARD
+        </div>
+
+        <img src="http://localhost:3000/uploads/${data.photo}" class="profile">
+
+        <div class="details">
+          <p><b>Name:</b> ${data.name}</p>
+          <p><b>ID:</b> ${data.studentId}</p>
+          <p><b>Course:</b> ${data.course}</p>
+          <p><b>College:</b> ${data.college}</p>
+        </div>
+
+        <div class="footer">
+          Valid Student
+        </div>
+
+      </div>
+    `;
+  });
+}
+</script>
+
+</body>
+</html>
